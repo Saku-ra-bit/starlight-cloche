@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-single/
+cad_build/*.stl
+cad_build/*.step
+cad_build/*.png
+.DS_Store
+*.log

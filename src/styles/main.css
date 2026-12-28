@@ -1,0 +1,826 @@
+:root {
+  --bg: #07060d;
+  --accent: #e5b884;
+  --accent-glow: rgba(229, 184, 132, 0.42);
+  --rose: #e24664;
+  --text-main: #fff7ee;
+  --text-soft: rgba(247, 236, 226, 0.80);
+  --text-dim: rgba(235, 218, 204, 0.58);
+  --glass-bg: rgba(14, 10, 22, 0.72);
+  --glass-border: rgba(229, 184, 132, 0.30);
+  --serif: "Palatino Linotype", "Book Antiqua", "Baskerville", "Georgia", "Times New Roman", serif;
+  --sans: "Avenir Next", "Segoe UI", "Helvetica Neue", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text-main);
+  font-family: var(--sans);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#webgl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#webgl-canvas:active {
+  cursor: grabbing;
+}
+
+.hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* =========================================================================
+   1. Opening Curtain Overlay (Audio Unlock Gate)
+   ========================================================================= */
+.curtain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding:
+    calc(28px + env(safe-area-inset-top))
+    24px
+    calc(46px + env(safe-area-inset-bottom));
+  background: radial-gradient(
+    ellipse 85% 65% at 50% 40%,
+    rgba(7, 6, 13, 0.08) 0%,
+    rgba(7, 6, 13, 0.42) 55%,
+    rgba(7, 6, 13, 0.88) 100%
+  );
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+
+.curtain-inner {
+  width: 100%;
+  max-width: 460px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.curtain-eyebrow {
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.34em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.curtain-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 6.2vw, 52px);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.72), 0 0 28px rgba(229, 184, 132, 0.25);
+}
+
+.curtain-recipient {
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.curtain-subtitle {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text-soft);
+  max-width: 340px;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.curtain-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.btn-primary-glow {
+  appearance: none;
+  border: 1px solid rgba(246, 212, 168, 0.65);
+  background: linear-gradient(135deg, rgba(186, 36, 72, 0.88) 0%, rgba(128, 22, 52, 0.92) 55%, rgba(168, 92, 54, 0.84) 100%);
+  color: #fffaf4;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 14px 30px;
+  min-height: 48px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 30px rgba(196, 36, 74, 0.42), 0 0 24px var(--accent-glow), inset 0 1px 0 rgba(255, 245, 232, 0.35);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
+}
+
+.btn-primary-glow:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: 0 10px 34px rgba(212, 42, 82, 0.52), 0 0 32px var(--accent-glow);
+}
+
+.btn-primary-glow:active {
+  transform: scale(0.97);
+}
+
+.btn-spark {
+  color: #ffe2b8;
+  font-size: 14px;
+}
+
+.btn-ghost-link {
+  appearance: none;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.btn-ghost-link:hover {
+  color: var(--text-main);
+}
+
+/* =========================================================================
+   2. Top Cinema HUD Bar
+   ========================================================================= */
+.top-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding:
+    calc(14px + env(safe-area-inset-top))
+    18px
+    10px;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.chapter-dots {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(12, 9, 20, 0.56);
+  border: 1px solid rgba(229, 184, 132, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.chapter-dot {
+  font-family: var(--serif);
+  font-size: 11px;
+  color: var(--text-dim);
+  min-width: 18px;
+  text-align: center;
+  transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.chapter-dot.active {
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent-glow);
+}
+
+.chapter-dot.done {
+  color: rgba(255, 244, 232, 0.85);
+}
+
+.chapter-line {
+  width: 12px;
+  height: 1px;
+  background: rgba(229, 184, 132, 0.26);
+}
+
+.hud-controls {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-pill {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 184, 132, 0.26);
+  background: rgba(12, 9, 20, 0.60);
+  color: var(--text-main);
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.18s ease;
+}
+
+.hud-pill:hover {
+  border-color: rgba(229, 184, 132, 0.62);
+  background: rgba(28, 18, 34, 0.78);
+}
+
+.hud-pill:active {
+  transform: scale(0.93);
+}
+
+/* =========================================================================
+   3. Cinema Subtitles
+   ========================================================================= */
+.subtitle-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  pointer-events: none;
+  padding:
+    42px
+    22px
+    calc(30px + env(safe-area-inset-bottom));
+  background: linear-gradient(
+    to top,
+    rgba(7, 6, 13, 0.82) 0%,
+    rgba(7, 6, 13, 0.42) 55%,
+    rgba(7, 6, 13, 0.0) 100%
+  );
+  display: flex;
+  justify-content: center;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.subtitle-text {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(16px, 2.2vw, 22px);
+  line-height: 1.55;
+  letter-spacing: 0.03em;
+  color: #fff8f0;
+  text-align: center;
+  max-width: 620px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.90), 0 0 24px rgba(0, 0, 0, 0.70);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.subtitle-text.fading {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* =========================================================================
+   4. Interactive Checkpoint Pill
+   ========================================================================= */
+.checkpoint-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  z-index: 22;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  pointer-events: none;
+  transition: opacity 0.55s ease, visibility 0.55s ease;
+}
+
+.checkpoint-pill {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(244, 206, 156, 0.68);
+  background: rgba(20, 12, 28, 0.78);
+  color: #fff6ec;
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  padding: 13px 26px;
+  min-height: 46px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55), 0 0 24px var(--accent-glow);
+  animation: breathePill 2.4s ease-in-out infinite;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.checkpoint-pill:hover {
+  background: rgba(44, 20, 38, 0.88);
+  transform: scale(1.03);
+}
+
+.checkpoint-pill:active {
+  transform: scale(0.96);
+}
+
+.checkpoint-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.checkpoint-hint {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes breathePill {
+  0%, 100% {
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.52), 0 0 18px var(--accent-glow);
+  }
+  50% {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.56), 0 0 32px rgba(235, 192, 138, 0.62);
+  }
+}
+
+/* =========================================================================
+   5. Proposal Panel (Lower Safe-Area Anchored so Rose Stays 100% Clear Above)
+   ========================================================================= */
+.proposal-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+  transition: opacity 0.7s ease, visibility 0.7s ease, transform 0.7s ease;
+}
+
+.proposal-panel.hidden {
+  transform: translateY(18px);
+}
+
+.proposal-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 410px;
+  padding: 20px 22px 18px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(22, 13, 30, 0.82) 0%, rgba(12, 9, 20, 0.88) 100%);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 46px rgba(0, 0, 0, 0.64), 0 0 30px rgba(226, 70, 100, 0.16);
+  text-align: center;
+}
+
+.proposal-eyebrow {
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.proposal-question {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-main);
+  margin-bottom: 16px;
+}
+
+.proposal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-accept {
+  appearance: none;
+  border: 1px solid rgba(250, 214, 174, 0.7);
+  background: linear-gradient(135deg, #c9264b 0%, #9b1838 58%, #be6b44 100%);
+  color: #fffaf5;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 12px 26px;
+  min-height: 46px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 24px rgba(201, 38, 75, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-accept:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.btn-accept:active {
+  transform: scale(0.96);
+}
+
+.btn-shy {
+  appearance: none;
+  border: 1px solid rgba(229, 184, 132, 0.34);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-soft);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  padding: 12px 20px;
+  min-height: 46px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease, color 0.24s ease;
+}
+
+.btn-shy:hover {
+  border-color: rgba(229, 184, 132, 0.56);
+  color: var(--text-main);
+}
+
+.btn-shy.wiggle {
+  animation: gentleWiggle 0.38s ease;
+}
+
+.btn-shy.turned-yes {
+  border-color: rgba(250, 214, 174, 0.7);
+  background: linear-gradient(135deg, rgba(201, 38, 75, 0.85), rgba(164, 62, 74, 0.9));
+  color: #fffaf5;
+}
+
+@keyframes gentleWiggle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  65% { transform: translateX(8px); }
+}
+
+/* =========================================================================
+   6 & 7. Modals (Acceptance Letter & Memory Plaque)
+   ========================================================================= */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(20px + env(safe-area-inset-top))
+    18px
+    calc(20px + env(safe-area-inset-bottom));
+  background: rgba(5, 4, 10, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 84dvh;
+  overflow-y: auto;
+  padding: 28px 24px 24px;
+  border-radius: 24px;
+  background: linear-gradient(165deg, rgba(24, 15, 34, 0.92) 0%, rgba(12, 9, 20, 0.95) 100%);
+  border: 1px solid rgba(235, 194, 142, 0.38);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(229, 184, 132, 0.16);
+  text-align: center;
+}
+
+.modal-x {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 184, 132, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-soft);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.modal-eyebrow {
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.modal-title {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-main);
+}
+
+.modal-divider {
+  color: var(--accent);
+  opacity: 0.75;
+  margin: 12px 0;
+  font-size: 13px;
+}
+
+.modal-body {
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--text-soft);
+  margin-top: 10px;
+}
+
+.letter-sign {
+  margin-top: 18px;
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-align: right;
+}
+
+.modal-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-ghost-pill {
+  appearance: none;
+  border: 1px solid rgba(229, 184, 132, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-soft);
+  font-size: 14px;
+  padding: 11px 20px;
+  min-height: 44px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.memory-photo-wrap {
+  margin: 14px 0 8px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(229, 184, 132, 0.4);
+}
+
+.memory-photo {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+/* =========================================================================
+   8. Free Exploration Bottom Bar
+   ========================================================================= */
+.free-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  pointer-events: none;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.free-hint-text {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(247, 236, 226, 0.78);
+  background: rgba(12, 9, 20, 0.56);
+  border: 1px solid rgba(229, 184, 132, 0.20);
+  padding: 6px 14px;
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.free-actions-row {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.free-action-pill {
+  appearance: none;
+  border: 1px solid rgba(235, 194, 142, 0.40);
+  background: rgba(22, 13, 32, 0.78);
+  color: #fff6ec;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+  padding: 9px 14px;
+  min-height: 42px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.free-action-pill.accent {
+  border-color: rgba(250, 214, 174, 0.65);
+  background: linear-gradient(135deg, rgba(186, 36, 72, 0.85), rgba(154, 72, 46, 0.85));
+}
+
+.free-action-pill:active {
+  transform: scale(0.95);
+}
+
+.whisper-toast {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  max-width: min(90vw, 440px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(20, 11, 28, 0.84);
+  border: 1px solid rgba(240, 200, 148, 0.48);
+  color: #fff6ec;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 22px var(--accent-glow);
+  transition: opacity 0.45s ease, visibility 0.45s ease, transform 0.45s ease;
+}
+
+.whisper-toast.hidden {
+  transform: translate(-50%, -8px);
+}
+
+.whisper-icon {
+  color: var(--accent);
+  font-style: normal;
+}
+
+/* =========================================================================
+   Compact Mobile & Short Viewport Framing (390x700 safe!)
+   ========================================================================= */
+@media (max-width: 640px), (max-height: 740px) {
+  .curtain-overlay {
+    padding-bottom: calc(30px + env(safe-area-inset-bottom));
+  }
+
+  .curtain-subtitle {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .top-hud {
+    padding: calc(10px + env(safe-area-inset-top)) 12px 8px;
+  }
+
+  .hud-pill {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .subtitle-bar {
+    padding: 32px 18px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .subtitle-text {
+    font-size: 16px;
+    letter-spacing: 0.07em;
+  }
+
+  .checkpoint-wrap {
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .checkpoint-pill {
+    font-size: 14px;
+    padding: 11px 22px;
+  }
+
+  .proposal-panel {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .proposal-card {
+    padding: 16px 16px 14px;
+    border-radius: 18px;
+  }
+
+  .proposal-question {
+    font-size: 15px;
+    line-height: 1.55;
+    margin-bottom: 13px;
+  }
+
+  .btn-accept,
+  .btn-shy {
+    font-size: 14px;
+    padding: 11px 18px;
+    min-height: 44px;
+  }
+
+  .modal-card {
+    padding: 22px 18px 20px;
+  }
+
+  .modal-title {
+    font-size: 21px;
+  }
+
+  .free-hint-text {
+    font-size: 11px;
+    padding: 5px 11px;
+  }
+
+  .free-action-pill {
+    font-size: 12px;
+    padding: 8px 11px;
+    min-height: 40px;
+  }
+
+  .whisper-toast {
+    font-size: 13px;
+    padding: 9px 14px;
+  }
+}

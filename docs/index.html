@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Starlight Cloche · For Kay</title>
+  <!--
+    [1-Minute Personalization Override]
+    Uncomment to customize names, engraving, theme, or custom BGM directly in this single HTML file:
+    <script>
+      window.__CONFESSION_CONFIG__ = {
+        recipientName: 'Kay',
+        senderName: 'Yours, Always',
+        dateLabel: 'WINTER · 2026',
+        engravingText: 'ETERNAL ROSE  ·  FOR KAY  ·  FOREVER YOURS',
+        themePreset: 'crimson-gold',
+        customBgmUrl: ''
+      };
+    </script>
+  -->
+  <script type="module" crossorigin src="./assets/index-Be5kULtM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CzbC04TP.css">
+</head>
+<body>
+  <div id="stage-wrap">
+    <canvas id="webgl-canvas" aria-label="Interactive 3D Eternal Rose Music Box for Kay"></canvas>
+
+    <!-- 1. Opening Velvet Curtain (Mobile Audio Unlock Gate) -->
+    <section id="curtain-overlay" class="curtain-overlay" aria-label="Opening Screen">
+      <div class="curtain-inner">
+        <p id="curtain-eyebrow" class="curtain-eyebrow">WINTER · 2026</p>
+        <h1 id="curtain-title" class="curtain-title">Starlight Cloche</h1>
+        <p id="curtain-recipient" class="curtain-recipient">For Kay</p>
+        <p id="curtain-subtitle" class="curtain-subtitle">A rose that never fades, kept beneath crystal and starlight—made only for you, Kay.</p>
+        <div class="curtain-actions">
+          <button id="btn-start-sound" class="btn-primary-glow" type="button">
+            <span class="btn-spark">✦</span>
+            <span>Awaken Music Box · Sound On</span>
+          </button>
+          <button id="btn-start-muted" class="btn-ghost-link" type="button">Enter Silently</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Minimalist Top Cinema HUD -->
+    <header id="top-hud" class="top-hud hidden" aria-label="Playback Controls">
+      <div class="chapter-dots" role="tablist" aria-label="Story Chapters">
+        <span class="chapter-dot active" data-chapter="0" title="Act I · Prelude">I</span>
+        <span class="chapter-line"></span>
+        <span class="chapter-dot" data-chapter="1" title="Act II · Waltz">II</span>
+        <span class="chapter-line"></span>
+        <span class="chapter-dot" data-chapter="2" title="Act III · Bloom">III</span>
+        <span class="chapter-line"></span>
+        <span class="chapter-dot" data-chapter="3" title="Finale · Kay">♥</span>
+      </div>
+      <div class="hud-controls">
+        <button id="btn-mute" class="hud-pill" type="button" aria-label="Toggle Sound" title="Sound">🔊</button>
+        <button id="btn-pause" class="hud-pill" type="button" aria-label="Pause or Resume" title="Pause / Resume">⏸</button>
+        <button id="btn-replay" class="hud-pill" type="button" aria-label="Replay Story" title="Replay">↺</button>
+      </div>
+    </header>
+
+    <!-- 2B. Secret Whisper Toast (Surprise when tapping the blooming rose heart!) -->
+    <div id="whisper-toast" class="whisper-toast hidden" aria-live="polite">
+      <span class="whisper-icon">✦</span>
+      <span id="whisper-text"></span>
+    </div>
+
+    <!-- 3. Cinema Poetic Subtitle Bar -->
+    <div id="subtitle-bar" class="subtitle-bar hidden" aria-live="polite">
+      <p id="subtitle-text" class="subtitle-text"></p>
+    </div>
+
+    <!-- 4. Interactive 3D Checkpoint Guidance Pill -->
+    <div id="checkpoint-wrap" class="checkpoint-wrap hidden">
+      <button id="btn-checkpoint" class="checkpoint-pill" type="button">
+        <span class="checkpoint-pulse"></span>
+        <span id="checkpoint-label">Turn the Brass Key · Awaken Waltz</span>
+      </button>
+      <p class="checkpoint-hint">Or tap the glowing detail in 3D · Drag anytime to orbit 360°</p>
+    </div>
+
+    <!-- 5. Finale Proposal Card -->
+    <section id="proposal-panel" class="proposal-panel hidden" aria-label="Confession Invitation">
+      <div class="proposal-card">
+        <p id="proposal-eyebrow" class="proposal-eyebrow">FOR KAY · AN INVITATION</p>
+        <p id="proposal-question" class="proposal-question">Kay, through every season yet to come, I want to hold your hand. Will you be mine?</p>
+        <div class="proposal-actions">
+          <button id="btn-accept" class="btn-accept" type="button">Yes, Forever ✨</button>
+          <button id="btn-shy" class="btn-shy" type="button">Let me think…</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Acceptance Love Letter Modal -->
+    <div id="letter-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+      <div class="modal-card letter-card">
+        <p id="letter-eyebrow" class="modal-eyebrow">ETERNAL PROMISE</p>
+        <h2 id="letter-title" class="modal-title">Always &amp; Forever, Kay</h2>
+        <div class="modal-divider">✦</div>
+        <p id="letter-body" class="modal-body"></p>
+        <p id="letter-sign" class="letter-sign"></p>
+        <div class="modal-actions">
+          <button id="btn-letter-close" class="btn-accept" type="button">Watch Fireworks &amp; Explore 3D Rose</button>
+          <button id="btn-letter-replay" class="btn-ghost-pill" type="button">Replay Story</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Floating 3D Memory Plaque Reader Modal -->
+    <div id="memory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memory-title">
+      <div class="modal-card memory-card">
+        <button id="btn-memory-close" class="modal-x" type="button" aria-label="Close">✕</button>
+        <p id="memory-date" class="modal-eyebrow">CHAPTER I</p>
+        <h3 id="memory-title" class="modal-title">First Light</h3>
+        <div id="memory-photo-wrap" class="memory-photo-wrap hidden">
+          <img id="memory-photo" class="memory-photo" alt="Keepsake Memory" />
+        </div>
+        <p id="memory-caption" class="modal-body"></p>
+      </div>
+    </div>
+
+    <!-- 8. Free Exploration Hint Bar + Interactive Surprises -->
+    <div id="free-hint" class="free-hint hidden">
+      <span class="free-hint-text">Tap sky for fireworks · Tap rose for secrets · Drag 360°</span>
+      <div class="free-actions-row">
+        <button id="btn-salute" class="free-action-pill accent" type="button">🎆 Fireworks</button>
+        <button id="btn-mood" class="free-action-pill" type="button">✨ Mood</button>
+        <button id="btn-open-letter" class="free-action-pill" type="button">💌 Letter</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
